@@ -115,3 +115,12 @@ describe('offline decoding', () => {
     expect(() => normalizeCall({ to: '0x0' })).toThrow('20-byte')
   })
 })
+
+it('does not invent an allowance for an empty Permit2 batch', () => {
+  const batchAbi = parseAbi(['function permit(address,((address,uint160,uint48,uint48)[],address,uint256),bytes)'])
+  const data = encodeFunctionData({ abi: batchAbi, functionName: 'permit', args: [target, [[], receiver, 150n], '0x'] })
+  const tree = run(permit2, data)
+  expect(tree.summary).toContain('empty batch')
+  expect(tree.risks.some(r => r.message.startsWith('Allowance for'))).toBe(false)
+  expect(JSON.stringify(tree)).not.toContain('undefined')
+})
