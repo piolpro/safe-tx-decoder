@@ -188,8 +188,9 @@ export function decode(call: Call, chainId = 1): Node {
       }
       case 'permit': {
         const [owner, [details, spender, deadline]] = args
-        const entries = Array.isArray(details[0]) ? details as readonly (readonly [Hex, bigint, number, number])[] : [details as readonly [Hex, bigint, number, number]]
+        const entries = details.length === 0 || Array.isArray(details[0]) ? details as readonly (readonly [Hex, bigint, number, number])[] : [details as readonly [Hex, bigint, number, number]]
         describe(`Permit2-shaped permit: submit allowance authorization from ${owner} to ${spender}; signature deadline ${deadline} (Unix seconds)`, 'high', 'Review the signed permit, spender, token allowances and expiries')
+        if (entries.length === 0) node.summary += '; empty batch (no allowance entries)'
         if (to.toLowerCase() !== permit2) flag('caution', 'Target is not the canonical Permit2 address')
         for (const [asset, amount, expiry] of entries) flag(amount === maxUint160 ? 'high' : 'caution', `Allowance for ${asset}: ${allowance(amount, maxUint160)}; ${permitExpiry(expiry)}`)
         break
